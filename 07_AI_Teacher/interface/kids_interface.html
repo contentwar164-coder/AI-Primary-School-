@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Teacher - Kids Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffccd5, #c9f5ff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .header {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* AI Teacher Box */
+        .ai-teacher-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 5px solid #4ecdc4;
+        }
+        
+        .ai-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .ai-message {
+            background: #f0f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Voice Control Buttons */
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .voice-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .voice-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .listen-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .listen-btn.listening {
+            background: #ff3333;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,107,0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(255,107,107,0); }
+        }
+        
+        .speak-btn {
+            background: #4ecdc4;
+            color: white;
+        }
+        
+        /* Quick Response Buttons */
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .quick-btn {
+            background: #ffd166;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-btn:hover {
+            background: #ffc145;
+            transform: translateY(-5px);
+        }
+        
+        /* Language Selector */
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            background: #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: #118ab2;
+            color: white;
+        }
+        
+        /* Status Display */
+        .status {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Response Display */
+        .response-box {
+            background: #e9f5db;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        
+        .response-box strong {
+            color: #2d6a4f;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎓 AI Teacher for Kids</h1>
+            <p>Talk to your AI Teacher! Just click and speak!</p>
+        </div>
+        
+        <!-- AI Teacher Box -->
+        <div class="ai-teacher-box">
+            <!-- AI Avatar -->
+            <div class="ai-avatar" id="aiAvatar">
+                🤖
+            </div>
+            
+            <!-- AI Message Display -->
+            <div class="ai-message" id="aiMessage">
+                Hello! I'm your AI Teacher. Click the microphone to talk to me!
+            </div>
+            
+            <!-- Language Selector -->
+            <div class="language-selector">
+                <button class="lang-btn active" onclick="setLanguage('english')">English 🇺🇸</button>
+                <button class="lang-btn" onclick="setLanguage('urdu')">Urdu 🇵🇰</button>
+            </div>
+            
+            <!-- Voice Controls -->
+            <div class="voice-controls">
+                <button class="voice-btn listen-btn" id="listenBtn" onclick="toggleListening()">
+                    🎤
+                </button>
+                <button class="voice-btn speak-btn" onclick="aiTeacherSpeak()">
+                    🔊
+                </button>
+            </div>
+            
+            <!-- Quick Response Buttons -->
+            <div class="quick-buttons">
+                <button class="quick-btn" onclick="quickResponse('hello')">Hello 👋</button>
+                <button class="quick-btn" onclick="quickResponse('apple')">Apple 🍎</button>
+                <button class="quick-btn" onclick="quickResponse('ball')">Ball ⚽</button>
+                <button class="quick-btn" onclick="quickResponse('cat')">Cat 🐱</button>
+                <button class="quick-btn" onclick="quickResponse('yes')">Yes 👍</button>
+                <button class="quick-btn" onclick="quickResponse('no')">No 👎</button>
+                <button class="quick-btn" onclick="quickResponse('again')">Again 🔄</button>
+                <button class="quick-btn" onclick="quickResponse('thank you')">Thank You 🙏</button>
+            </div>
+            
+            <!-- Response Display -->
+            <div class="response-box" id="responseBox" style="display: none;">
+                <strong>You said:</strong> <span id="userSaid"></span><br>
+                <strong>AI Teacher:</strong> <span id="aiResponse"></span>
+            </div>
+            
+            <!-- Status Display -->
+            <div class="status" id="status">
+                Status: Ready to listen...
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Designed for Playgroup Kids (Ages 2-4) | Tap buttons or speak naturally</p>
+        </div>
+    </div>
+
+    <!-- Include AI Teacher Brain -->
+    <script src="../brain/ai_teacher.js"></script>
+    
+    <!-- Include Voice Recognition -->
+    <script src="../voice/voice_recognition.js"></script>
+    
+    <script>
+        // گلوبل متغیرات
+        let currentLanguage = 'english';
+        let isListening = false;
+        
+        // ڈوم عناصر
+        const listenBtn = document.getElementById('listenBtn');
+        const aiMessage = document.getElementById('aiMessage');
+        const status = document.getElementById('status');
+        const responseBox = document.getElementById('responseBox');
+        const userSaid = document.getElementById('userSaid');
+        const aiResponse = document.getElementById('aiResponse');
+        
+        // زبان تبدیل کریں
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // بٹن اپڈیٹ کریں
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // AI ٹیچر کو بتائیں
+            window.AITeacher.setLanguage(lang);
+            
+            // وائس ریکگنیشن کو بتائیں
+            window.VoiceRecognition.setLanguage(lang);
+            
+            // پیغام تبدیل کریں
+            if (lang === 'english') {
+                aiMessage.textContent = "Now speaking English! Say hello!";
+            } else {
+                aiMessage.textContent = "اب اردو بول رہے ہیں! سلام کہیں!";
+            }
+            
+            speakMessage(`Switched to ${lang}`);
+            updateStatus(`Language: ${lang}`);
+        }
+        
+        // سننا شروع/بند کریں
+        function toggleListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+        
+        // سننا شروع کریں
+        function startListening() {
+            updateStatus("Listening... Speak now!");
+            
+            // بٹن اسٹائل تبدیل کریں
+            listenBtn.classList.add('listening');
+            listenBtn.innerHTML = '🔴';
+            
+            isListening = true;
+            
+            // وائس ریکگنیشن شروع کریں
+            window.VoiceRecognition.startListening(
+                // کامیابی
+                function(transcript) {
+                    handleVoiceInput(transcript);
+                },
+                // خرابی
+                function(error) {
+                    updateStatus(`Error: ${error}`);
+                    stopListening();
+                }
+            );
+        }
+        
+        // سننا بند کریں
+        function stopListening() {
+            window.VoiceRecognition.stopListening();
+            
+            // بٹن ریسٹور کریں
+            listenBtn.classList.remove('listening');
+            listenBtn.innerHTML = '🎤';
+            
+            isListening = false;
+            updateStatus("Ready to listen again");
+        }
+        
+        // وائس انپٹ پراسیس کریں
+        function handleVoiceInput(transcript) {
+            console.log("Voice input:", transcript);
+            
+            // یوزر کا پیغام دکھائیں
+            userSaid.textContent = transcript;
+            
+            // AI کو سمجھائیں
+            const understanding = window.VoiceRecognition.understandKidsSpeech(
+                transcript, 
+                currentLanguage
+            );
+            
+            // AI کا ردعمل حاصل کریں
+            let response;
+            if (understanding.understood) {
+                response = understanding.response;
+            } else {
+                response = window.AITeacher.generateResponse(transcript);
+            }
+            
+            // AI کا ردعمل دکھائیں
+            aiResponse.textContent = response;
+            responseBox.style.display = 'block';
+            
+            // AI کو بولنے کو کہیں
+            speakMessage(response);
+            
+            // سٹیٹس اپڈیٹ کریں
+            updateStatus(`Understood: ${understanding.understood ? 'Yes' : 'Not sure'}`);
+            
+            // سننا بند کریں
+            stopListening();
+        }
+        
+        // فوری ردعمل کے بٹن
+        function quickResponse(word) {
+            const understanding = window.VoiceRecognition.understandKidsSpeech(
+                word, 
+                currentLanguage
+            );
+            
+            userSaid.textContent = word;
+            aiResponse.textContent = understanding.response;
+            responseBox.style.display = 'block';
+            
+            speakMessage(understanding.response);
+            updateStatus(`Quick response: ${word}`);
+        }
+        
+        // AI سے بولنے کو کہیں
+        function aiTeacherSpeak() {
+            const messages = {
+                english: [
+                    "Hello little friend! Let's learn together!",
+                    "I am your AI Teacher. I can help you learn!",
+                    "Press the red button to talk to me!",
+                    "Let's learn about apples and balls!"
+                ],
+                urdu: [
+                    "ہیلو چھوٹے دوست! آئیں مل کر سیکھیں!",
+                    "میں آپ کا AI ٹیچر ہوں۔ میں آپ کی مدد کر سکتا ہوں!",
+                    "میرے سے بات کرنے کے لیے ریڈ بٹن دبائیں!",
+                    "آئیں سیب اور گیند کے بارے میں سیکھیں!"
+                ]
+            };
+            
+            const randomMsg = messages[currentLanguage][
+                Math.floor(Math.random() * messages[currentLanguage].length)
+            ];
+            
+            speakMessage(randomMsg);
+            aiMessage.textContent = randomMsg;
+            updateStatus("AI Teacher speaking...");
+        }
+        
+        // پیغام بول کر سنائیں
+        function speakMessage(text) {
+            window.AITeacher.speak(text, {
+                language: currentLanguage,
+                speed: 0.8  // بچوں کے لیے آہستہ
+            });
+        }
+        
+        // سٹیٹس اپڈیٹ کریں
+        function updateStatus(message) {
+            status.textContent = `Status: ${message}`;
+        }
+        
+        // صفحہ لوڈ ہونے پر
+        window.onload = function() {
+            // AI ٹیچر کا تعارف
+            setTimeout(() => {
+                speakMessage("Welcome to AI Teacher! I'm here to help you learn!");
+                aiMessage.textContent = "Welcome! Click the microphone to talk to me!";
+            }, 1000);
+            
+            // وائس ریکگنیشن چیک کریں
+            if (!window.VoiceRecognition.recognition) {
+                updateStatus("Voice recognition not supported. Using buttons only.");
+            }
+        };
+        
+        // میکروفون کی اجازت کے لیے
+        function requestMicrophonePermission() {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(() => {
+                    updateStatus("Microphone access granted!");
+                })
+                .catch(() => {
+                    updateStatus("Please allow microphone access");
+                });
+        }
+        
+        // پہلے ہی اجازت مانگیں
+        requestMicrophonePermission();
+    </script>
+</body>
+</html>
